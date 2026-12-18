@@ -234,23 +234,25 @@ for (const link of document.querySelectorAll(".preview-link")) {
       retry.hidden = true;
     }
   });
-  retry.addEventListener("click", async () => {
+  const start = (nativeShare) => {
     const request = ++latestCopy;
     const url = link.href;
-    finish(request, url, await copyPreview(url), false);
-  });
-  link.addEventListener("click", async (event) => {
+    Promise.all([
+      nativeShare && sharePreview({ title: "Klicky · " + variant, url }),
+      copyPreview(url),
+    ]).then(([sheetHandled, copied]) => {
+      finish(request, url, copied, sheetHandled);
+    }).catch(() => {
+      announceCopy("Use the preview link's context menu to copy its address.", request);
+    });
+  };
+  retry.addEventListener("click", () => start(false));
+  link.addEventListener("click", (event) => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
     event.preventDefault();
-    const request = ++latestCopy;
-    const url = link.href;
-    const [sheetHandled, copied] = await Promise.all([
-      sharePreview({ title: "Klicky · " + variant, url }),
-      copyPreview(url),
-    ]);
-    finish(request, url, copied, sheetHandled);
+    start(true);
   });
 }
 
