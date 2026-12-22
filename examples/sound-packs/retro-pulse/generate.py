@@ -594,7 +594,7 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    ffmpeg_path = shutil.which(args.ffmpeg) if not Path(args.ffmpeg).exists() else str(args.ffmpeg)
+    ffmpeg_path = shutil.which(args.ffmpeg) if not Path(args.ffmpeg).exists() else str(Path(args.ffmpeg).resolve())
     if not ffmpeg_path:
         print(f"Error: ffmpeg not found ({args.ffmpeg}). Install FFmpeg or pass --ffmpeg.", file=sys.stderr)
         return 1
