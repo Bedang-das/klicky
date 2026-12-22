@@ -50,6 +50,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Keep key names and CLI placeholders in contributor tracker code spans ([#483](https://github.com/Muneer320/klicky/issues/483)).
+
 - Stop queued and playing Windows sounds on mute so they cannot resume after a quick unmute ([#487](https://github.com/Muneer320/klicky/issues/487)).
 
 - Ignore query strings in local Markdown paths and skip external URLs regardless of scheme casing, including protocol-relative URLs ([#371](https://github.com/Muneer320/klicky/issues/371), [#481](https://github.com/Muneer320/klicky/issues/481)).
