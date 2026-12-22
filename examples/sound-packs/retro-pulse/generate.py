@@ -7,7 +7,7 @@ Python standard library:
   - Warm FM bell/marimba body (196-330 Hz pocket) with rapid modulation decay
   - Resonant biquad-bandpass micro-click + rich tuned sub-thock for weight
   - Subtle early studio reflections (6 ms and 11 ms) with clean short tails
-  - 2nd-order Butterworth low-pass mastering filter (3.1 kHz) for a silky finish
+  - Slice-specific Butterworth low-pass mastering filters (2.1-3.3 kHz) for a silky finish
 
 Encodes mono 44.1 kHz PCM into a single Vorbis OGG stream with FFmpeg and writes
 `config.json` in Klicky's existing slice-map format.
@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import shutil
 import struct
@@ -446,7 +447,7 @@ def build_palette() -> tuple[dict[str, list[float]], dict[str, str]]:
         rng, duration_ms=48, freq=329.63, body_decay_ms=16.0, mod_index=0.20, click_freq=1800.0, click_level=0.28, lp_hz=2950.0
     )
 
-    # Klicky boosts function keys (F*) by +0.2 volume in src/playback.rs.
+    # Klicky boosts numeric function keys (F1-F12) by +0.2 volume in src/playback.rs.
     # Keep overtones minimal and low-pass rolled so boosted F-keys stay velvety.
     slots["fn"] = synth_tactile_fm(
         rng,
@@ -602,8 +603,10 @@ def main() -> int:
     ogg_path = args.out_dir / "sound.ogg"
     config_path = args.out_dir / "config.json"
 
-    with tempfile.TemporaryDirectory(prefix="klicky-retro-pulse-") as tmp:
+    with tempfile.TemporaryDirectory(prefix=".klicky-retro-pulse-", dir=args.out_dir) as tmp:
         wav_path = Path(tmp) / "sound.wav"
+        staged_ogg = Path(tmp) / "sound.ogg"
+        staged_config = Path(tmp) / "config.json"
         write_wav(wav_path, track)
         subprocess.run(
             [
@@ -623,17 +626,21 @@ def main() -> int:
                 "1",
                 "-ar",
                 str(SAMPLE_RATE),
-                str(ogg_path),
+                str(staged_ogg),
             ],
             check=True,
         )
 
-    config_payload = {
-        "defines": defines,
-        "key_define_type": "single",
-        "name": PACK_NAME,
-    }
-    config_path.write_text(json.dumps(config_payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+        config_payload = {
+            "defines": defines,
+            "key_define_type": "single",
+            "name": PACK_NAME,
+        }
+        staged_config.write_text(json.dumps(config_payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+        # Prepare both files before replacing either published output. Each
+        # replacement is atomic; the pair is not a single filesystem operation.
+        os.replace(staged_ogg, ogg_path)
+        os.replace(staged_config, config_path)
     print(f"Wrote {ogg_path} ({ogg_path.stat().st_size} bytes)")
     print(f"Wrote {config_path} ({config_path.stat().st_size} bytes)")
     return 0

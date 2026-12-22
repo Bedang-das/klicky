@@ -14,7 +14,7 @@ velvet-analog voicing:
 - A soft **resonant biquad-bandpass micro-click** and rich **tuned sub-thock**
   for tactile weight.
 - Tiny early room reflections (6 ms and 11 ms) that vanish cleanly, finished
-  with a **Butterworth low-pass filter** (`3.1 kHz`), gentle soft saturation,
+  with **slice-specific Butterworth low-pass filters** (`2.1-3.3 kHz`), gentle soft saturation,
   smooth raised-cosine fades, and **40 ms silence gaps** so Vorbis pre-echo does
   not bleed across keys.
 
@@ -27,9 +27,9 @@ velvet-analog voicing:
 | `Backspace` / `Delete` | Cushioned step-down double note (`D4 -> A3`) | 72 ms |
 | `Tab` | Sleek upward micro-step (`C4 -> E4`) | 64 ms |
 | `Escape` | Calm grounded low double-tap (`A3 -> E3`) | 88 ms |
-| Modifiers (`Shift`, `Ctrl`, `Alt`, `Meta`, `CapsLock`) | Feather-light matte switch tap | 42 ms |
+| Modifiers (`ShiftLeft`/`ShiftRight`, `ControlLeft`/`ControlRight`, `Alt`/`AltGr`, `MetaLeft`/`MetaRight`, `CapsLock`) | Feather-light matte switch tap | 42 ms |
 | Arrow keys, navigation and utility keys | Soft directional pips | 48-50 ms |
-| Function row (`F1`-`F12`, `Function`) | Soft velvety ping rolled off (`2.2 kHz`) for Klicky's `+0.2` boost | 56 ms |
+| Function row (`F1`-`F12`, `Function`) | Soft velvety ping rolled off (`2.2 kHz`) for the numeric function keys' `+0.2` boost | 56 ms |
 
 ### Engine-aware headroom notes
 
@@ -37,14 +37,14 @@ velvet-analog voicing:
   gain) at load time. `generate.py` writes each slice at `-2.5 dBFS` (`0.75`
   full scale) before Vorbis encoding to avoid lossy encoder overshoot while
   keeping Klicky's runtime lift gentle (~`1.13x`).
-- Klicky boosts `F*` keys by `+0.2` volume (`src/playback.rs`), so the `fn`
+- Klicky boosts numeric `F1`-`F12` keys by `+0.2` volume (`src/playback.rs`), so the `fn`
   slice uses gentler overtones and a lower low-pass cutoff to stay smooth.
 - Short durations and quick decays keep overlapping fast keystrokes clear; you
   can also lower playback volume (for example `klicky volume 0.5`).
 
 ## Regenerate
 
-Requires Python 3 (standard library only) and FFmpeg with `libvorbis`:
+Requires Python 3.10 or newer (standard library only) and FFmpeg with `libvorbis`:
 
 ```text
 python examples/sound-packs/retro-pulse/generate.py
@@ -58,7 +58,13 @@ writing files, or `--ffmpeg PATH` if FFmpeg is not on your `PATH`.
 See the [sound-pack guide](../../../docs/SOUND_PACKS.md) for platform paths,
 installation, update, and removal commands. Copy this folder (or just
 `config.json` and `sound.ogg`) as `retro-pulse` into your user `sounds` folder,
-then run `klicky validate-pack` and `klicky switch retro-pulse`.
+validate the directory with the guide's platform-specific command, then run
+`klicky switch retro-pulse`. From the repository root, you can check the original
+example before copying it:
+
+```text
+klicky validate-pack examples/sound-packs/retro-pulse
+```
 
 ## Credits and license
 
