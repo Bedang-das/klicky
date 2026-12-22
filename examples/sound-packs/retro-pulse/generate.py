@@ -637,10 +637,21 @@ def main() -> int:
             "name": PACK_NAME,
         }
         staged_config.write_text(json.dumps(config_payload, indent=2) + "\n", encoding="utf-8", newline="\n")
-        # Prepare both files before replacing either published output. Each
-        # replacement is atomic; the pair is not a single filesystem operation.
+        # Prepare both files first, and restore the old audio if the second
+        # replacement fails. A crash between replacements is not atomic.
+        backup = Path(tmp) / "previous.ogg"
+        had_audio = ogg_path.exists()
+        if had_audio:
+            shutil.copyfile(ogg_path, backup)
         os.replace(staged_ogg, ogg_path)
-        os.replace(staged_config, config_path)
+        try:
+            os.replace(staged_config, config_path)
+        except BaseException:
+            if had_audio:
+                os.replace(backup, ogg_path)
+            else:
+                ogg_path.unlink()
+            raise
     print(f"Wrote {ogg_path} ({ogg_path.stat().st_size} bytes)")
     print(f"Wrote {config_path} ({config_path.stat().st_size} bytes)")
     return 0
